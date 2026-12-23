@@ -1,14 +1,19 @@
-//
-// Created by Lorenzo Gennari on 23/12/26.
-//
-
-#ifndef ORDER_BOOK_ORDERBOOK_H
-#define ORDER_BOOK_ORDERBOOK_H
+#pragma once
+#include <chrono>
+#include <cstdint>
+#include <deque>
 
 struct order {
-public:
-    order(float price, int y, unsigned m, unsigned d, std::int64_t qty);
+    float price;
+    std::chrono::year_month_day date;
+    std::int64_t quantity;
+
+    order(float price, int y, unsigned m, unsigned d, std::int64_t qty)
+        : price(price),
+          date{std::chrono::year{y}, std::chrono::month{m}, std::chrono::day{d}},
+          quantity(qty) {}
 };
+
 class orderbook {
 private:
     float spred, bid, ask;
@@ -20,7 +25,3 @@ public:
     void print_order_book();
     float spread();
 };
-
-
-
-#endif //ORDER_BOOK_ORDERBOOK_H
