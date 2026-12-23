@@ -13,4 +13,7 @@ int main() {
     }
     book.print_order_book();
     cout<<"Spread: "<<book.spread()<<endl;
+    cout<<"midprice: "<<book.midprice()<<endl;
+    cout<<book.get_ask()<<" "<<book.get_bid();
+
 }

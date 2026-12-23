@@ -24,4 +24,7 @@ public:
     void add_sell(float price, int aa, int mm, int gg, int quantity);
     void print_order_book();
     float spread();
+    float  midprice();
+    float  get_ask();
+    float get_bid();
 };
