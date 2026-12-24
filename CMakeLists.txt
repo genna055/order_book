@@ -5,4 +5,6 @@ set(CMAKE_CXX_STANDARD 20)
 
 add_executable(order_book
         main.cpp
-        orderbook.cpp)
+        orderbook.cpp
+        person.cpp
+        person.h)
