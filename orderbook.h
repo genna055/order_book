@@ -1,37 +1,37 @@
 #pragma once
+#include <chrono>
 #include <cstdint>
 #include <deque>
-#include <functional>
-#include <map>
 #include <utility>
-#include <vector>
 
 struct order {
-    std::int64_t price;
+    float price;
+    std::chrono::year_month_day date;
     std::int64_t quantity;
-    std::int64_t id = 0;
-    order(std::int64_t price, std::int64_t qty) : price(price), quantity(qty) {}
-};
 
-struct Trade {
-    std::int64_t price;
-    std::int64_t quantity;
+    order(float price, std::int64_t qty)
+        : price(price),
+         // date{std::chrono::year{y}, std::chrono::month{m}, std::chrono::day{d}},
+          quantity(qty) {}
 };
 
 class orderbook {
 private:
-    // begin() is always the best price on both sides
-x
-    std::map<std::int64_t, std::deque<order>> sell;
+    float spred, bid, ask,lastprice;
+    std::deque<order> buy, sell;
+
+
 
 public:
+  void add_buy(float price,int64_t quantity);
+    void trade_buy(float price,int64_t quantity);
+    void add_sell(float price,int64_t quantity);
+    void trade_sell(float price,int64_t quantity);
     void print_order_book();
     float spread();
-    float midprice();
-    std::pair<float, float> get_ask_and_quantity();
-    std::pair<float, float> get_bid_and_quantity();
-    std::vector<Trade> trade_buy(std::int64_t price, std::int64_t quantity);
-    std::vector<Trade> trade_sell(std::int64_t price, std::int64_t quantity);
-    void add_buy(std::int64_t price, std::int64_t quantity);
-    void add_sell(std::int64_t price, std::int64_t quantity);
+    float  midprice();
+
+    std::pair<float,float>  get_ask_and_quantity();
+
+    std::pair<float,float> get_bid_and_quantity();
 };
