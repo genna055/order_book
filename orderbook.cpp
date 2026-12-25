@@ -48,20 +48,24 @@ vector<Trade> orderbook::trade_sell(int64_t price, int64_t quantity) {
 }
 
 
-void orderbook::add_sell(int64_t price, int64_t quantity) {
-    sell[price].emplace_back(price, quantity);
+int64_t orderbook::add_buy(int64_t price, int64_t quantity) {
+    int64_t id = next_id++;
+    order o(price, quantity);
+    o.id = id;
+    buy[price].push_back(o);
+    index[id] = {true, price};
+    return id;
 }
 
-void orderbook::print_order_book() {
-    for (const auto& [price, orders] : buy)
-        for (const order& o : orders)
-            cout << price << " " << o.quantity << " ";
-    cout << endl;
-    for (const auto& [price, orders] : sell)
-        for (const order& o : orders)
-            cout << price << " " << o.quantity << " ";
-    cout << endl;
+int64_t orderbook::add_sell(int64_t price, int64_t quantity) {
+    int64_t id = next_id++;
+    order o(price, quantity);
+    o.id = id;
+    sell[price].push_back(o);
+    index[id] = {false, price};
+    return id;
 }
+
 
 pair<float, float> orderbook::get_ask_and_quantity() {
     if (sell.empty()) return {0, 0};
@@ -83,4 +87,49 @@ double orderbook::spread() {
 double orderbook::midprice() {
     if (buy.empty() || sell.empty()) return 0;
     return (sell.begin()->first + buy.begin()->first) / 2.0f;
+}
+bool orderbook::cancel(int64_t id) {
+    auto hit = index.find(id);
+    if (hit == index.end()) return false;
+
+    bool    is_buy = hit->second.first;
+    int64_t price  = hit->second.second;
+    index.erase(hit);
+
+    if (is_buy) {
+        auto level = buy.find(price);
+        if (level == buy.end()) return false;
+        auto& dq = level->second;
+        for (auto it = dq.begin(); it != dq.end(); ++it) {
+            if (it->id == id) {
+                dq.erase(it);
+                if (dq.empty()) buy.erase(level);
+                return true;
+            }
+        }
+    } else {
+        auto level = sell.find(price);
+        if (level == sell.end()) return false;
+        auto& dq = level->second;
+        for (auto it = dq.begin(); it != dq.end(); ++it) {
+            if (it->id == id) {
+                dq.erase(it);
+                if (dq.empty()) sell.erase(level);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+void orderbook::print_order_book() {
+    cout << "BUY :";
+    for (const auto& [price, orders] : buy)
+        for (const order& o : orders)
+            cout << "  [" << price << " id=" << o.id << " qty=" << o.quantity << "]";
+    cout << endl;
+    cout << "SELL:";
+    for (const auto& [price, orders] : sell)
+        for (const order& o : orders)
+            cout << "  [" << price << " id=" << o.id << " qty=" << o.quantity << "]";
+    cout << endl;
 }

@@ -1,31 +1,82 @@
 #include <iostream>
+#include <sstream>
+#include <string>
 #include "orderbook.h"
+
+using namespace std;
+
+static void print_trades(const vector<Trade>& trades) {
+    if (trades.empty()) { cout << "  (no trades)\n"; return; }
+    for (const auto& t : trades)
+        cout << "  trade: " << t.quantity << " @ " << t.price << "\n";
+}
+
+static void print_help() {
+    cout << "  BUY  <price> <qty>   submit a buy  (matches first, rests remainder)\n"
+         << "  SELL <price> <qty>   submit a sell (matches first, rests remainder)\n"
+         << "  CANCEL <id>          cancel a resting order by id\n"
+         << "  PRINT                show the order book\n"
+         << "  BID | ASK            top of book\n"
+         << "  SPREAD | MID         spread / midprice\n"
+         << "  HELP | QUIT\n";
+}
 
 int main() {
     orderbook ob;
+    cout << "order book ready. type HELP, or e.g. BUY 100 5 / SELL 101 3 / PRINT / QUIT\n";
 
-    std::cout << "--- Adding initial orders ---\n";
-    ob.add_buy(99.0f, 10);
-    ob.add_buy(100.0f, 5);
-    ob.add_sell(101.0f, 8);
-    ob.add_sell(103.0f, 12);
-    ob.print_order_book();
+    string line;
+    while (getline(cin, line)) {
+        istringstream iss(line);
+        string cmd;
+        if (!(iss >> cmd)) continue;
+        for (auto& c : cmd) c = static_cast<char>(toupper(c));
 
-    std::cout << "Spread: " << ob.spread() << "\n";
-    std::cout << "Midprice: " << ob.midprice() << "\n";
+        if (cmd == "QUIT" || cmd == "EXIT" || cmd == "Q") break;
 
-    auto ask = ob.get_ask_and_quantity();
-    auto bid = ob.get_bid_and_quantity();
-    std::cout << "Best ask: " << ask.first << " (qty: " << ask.second << ")\n";
-    std::cout << "Best bid: " << bid.first << " (qty: " << bid.second << ")\n";
+        if (cmd == "HELP") { print_help(); continue; }
 
-    std::cout << "\n--- Testing trade_buy ---\n";
-    ob.trade_buy(101.5f, 4);
-    ob.print_order_book();
+        if (cmd == "PRINT") { ob.print_order_book(); continue; }
 
-    std::cout << "\n--- Testing trade_sell ---\n";
-    ob.trade_sell(99.5f, 3);
-    ob.print_order_book();
+        if (cmd == "BID") {
+            auto [p, q] = ob.get_bid_and_quantity();
+            cout << "  bid " << p << " x " << q << "\n";
+            continue;
+        }
+        if (cmd == "ASK") {
+            auto [p, q] = ob.get_ask_and_quantity();
+            cout << "  ask " << p << " x " << q << "\n";
+            continue;
+        }
+        if (cmd == "SPREAD") { cout << "  spread " << ob.spread() << "\n"; continue; }
+        if (cmd == "MID")    { cout << "  mid "    << ob.midprice() << "\n"; continue; }
 
+        if (cmd == "BUY" || cmd == "SELL") {
+            int64_t price, qty;
+            if (!(iss >> price >> qty)) {
+                cout << "  usage: " << cmd << " <price> <qty>\n";
+                continue;
+            }
+            int64_t before = ob.next_order_id();
+            auto trades = (cmd == "BUY") ? ob.trade_buy(price, qty)
+                                         : ob.trade_sell(price, qty);
+            print_trades(trades);
+            if (ob.next_order_id() > before)
+                cout << "  resting order id=" << (ob.next_order_id() - 1) << "\n";
+            else
+                cout << "  fully filled, nothing rested\n";
+            continue;
+        }
+
+        if (cmd == "CANCEL") {
+            int64_t id;
+            if (!(iss >> id)) { cout << "  usage: CANCEL <id>\n"; continue; }
+            if (ob.cancel(id)) cout << "  cancelled id=" << id << "\n";
+            else               cout << "  cancel failed (no such id)\n";
+            continue;
+        }
+
+        cout << "  unknown command: " << cmd << " (try HELP)\n";
+    }
     return 0;
 }

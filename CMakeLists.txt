@@ -7,4 +7,6 @@ add_executable(order_book
         main.cpp
         orderbook.cpp
         person.cpp
-        person.h)
+        person.h
+        MarketSimulator.cpp
+        MarketSimulator.h)
