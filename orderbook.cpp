@@ -5,17 +5,20 @@ using namespace std;
 
 vector<Trade> orderbook::trade_buy(int64_t price, int64_t quantity) {
     vector<Trade> trades;
-    while (quantity > 0 && !sell.empty()) {
-        auto level = sell.begin();              // lowest sell price
+    while (quantity > 0 && !sell.empty()) { //facciamo che il tuo limite è 102, l algorimto magari all inizo trova 5 da 100, e esegue, poi continua ad esmepio 101 ec ecc fino al tuo limit
+        auto level = sell.begin();
         if (level->first > price) break;
-        order& best = level->second.front();    // oldest order at that price
+        order& best = level->second.front();
 
         int64_t traded = min(quantity, best.quantity);
         quantity -= traded;
         best.quantity -= traded;
         trades.push_back({best.price, traded});
 
-        if (best.quantity == 0) level->second.pop_front();
+        if (best.quantity == 0) {
+            index.erase(best.id);
+            level->second.pop_front();
+        }
         if (level->second.empty()) sell.erase(level);
     }
     if (quantity > 0) add_buy(price, quantity);
@@ -25,7 +28,7 @@ vector<Trade> orderbook::trade_buy(int64_t price, int64_t quantity) {
 vector<Trade> orderbook::trade_sell(int64_t price, int64_t quantity) {
     vector<Trade> trades;
     while (quantity > 0 && !buy.empty()) {
-        auto level = buy.begin();               // highest buy price
+        auto level = buy.begin();
         if (level->first < price) break;
         order& best = level->second.front();
 
@@ -34,16 +37,16 @@ vector<Trade> orderbook::trade_sell(int64_t price, int64_t quantity) {
         best.quantity -= traded;
         trades.push_back({best.price, traded});
 
-        if (best.quantity == 0) level->second.pop_front();
+        if (best.quantity == 0) {
+            index.erase(best.id);           // ← ADD
+            level->second.pop_front();
+        }
         if (level->second.empty()) buy.erase(level);
     }
     if (quantity > 0) add_sell(price, quantity);
     return trades;
 }
 
-void orderbook::add_buy(int64_t price, int64_t quantity) {
-    buy[price].emplace_back(price, quantity);
-}
 
 void orderbook::add_sell(int64_t price, int64_t quantity) {
     sell[price].emplace_back(price, quantity);
@@ -72,12 +75,12 @@ pair<float, float> orderbook::get_bid_and_quantity() {
     return {o.price, o.quantity};
 }
 
-float orderbook::spread() {
+double orderbook::spread() {
     if (buy.empty() || sell.empty()) return 0;
     return sell.begin()->first - buy.begin()->first;
 }
 
-float orderbook::midprice() {
+double orderbook::midprice() {
     if (buy.empty() || sell.empty()) return 0;
     return (sell.begin()->first + buy.begin()->first) / 2.0f;
 }
