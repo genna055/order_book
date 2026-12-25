@@ -79,12 +79,12 @@ pair<float, float> orderbook::get_bid_and_quantity() {
     return {o.price, o.quantity};
 }
 
-double orderbook::spread() {
+int64_t orderbook::spread() {
     if (buy.empty() || sell.empty()) return 0;
     return sell.begin()->first - buy.begin()->first;
 }
 
-double orderbook::midprice() {
+int64_t orderbook::midprice() {
     if (buy.empty() || sell.empty()) return 0;
     return (sell.begin()->first + buy.begin()->first) / 2.0f;
 }

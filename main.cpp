@@ -1,6 +1,8 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+
+#include "MarketSimulator.h"
 #include "orderbook.h"
 
 using namespace std;
@@ -21,7 +23,7 @@ static void print_help() {
          << "  HELP | QUIT\n";
 }
 
-int main() {
+/*int main() {
     orderbook ob;
     cout << "order book ready. type HELP, or e.g. BUY 100 5 / SELL 101 3 / PRINT / QUIT\n";
 
@@ -79,4 +81,22 @@ int main() {
         cout << "  unknown command: " << cmd << " (try HELP)\n";
     }
     return 0;
-}
+
+    */
+
+    int main() {
+        orderbook book;
+        MarketSimulator sim(book);
+        sim.step();
+
+        auto [bid, bidQty] = book.get_bid_and_quantity();
+        auto [ask, askQty] = book.get_ask_and_quantity();
+
+        std::cout << "Best bid: " << bidQty << " @ " << bid << '\n';
+        std::cout << "Best ask: " << askQty << " @ " << ask << '\n';
+
+        if (bidQty > 0 && askQty > 0 && bid >= ask)
+            std::cout << "FAIL: the book is crossed\n";
+        else
+            std::cout << "OK: the book is not crossed\n";
+    }

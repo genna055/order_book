@@ -30,8 +30,8 @@ private:
 
 public:
     void print_order_book();
-    double spread();
-    double midprice();
+    int64_t spread();
+     int64_t midprice();
     std::pair<float, float> get_ask_and_quantity();
 
     std::pair<float, float> get_bid_and_quantity();

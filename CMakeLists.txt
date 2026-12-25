@@ -9,4 +9,5 @@ add_executable(order_book
         person.cpp
         person.h
         MarketSimulator.cpp
-        MarketSimulator.h)
+        MarketSimulator.h
+        chart.h)
