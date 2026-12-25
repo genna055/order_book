@@ -23,10 +23,10 @@ private:
 
 
 public:
-  void add_buy(float price,float quantity);
-    void trade_buy(float price,float quantity);
-    void add_sell(float price,float quantity);
-    void trade_sell(float price,float quantity);
+  void add_buy(float price,int64_t quantity);
+    void trade_buy(float price,int64_t quantity);
+    void add_sell(float price,int64_t quantity);
+    void trade_sell(float price,int64_t quantity);
     void print_order_book();
     float spread();
     float  midprice();

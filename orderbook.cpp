@@ -1,74 +1,55 @@
 #include <iostream>
 #include "orderbook.h"
-#include<math.h>
+#include<algorithm>
 using namespace std;
 
-void orderbook::trade_buy(float price,float quantity) {
-    int i=0;
-    float minimum;
-    while (quantity>0) {
-        float ask=get_ask_and_quantity().first;
-
-        if (ask>price)
-            break;
-        else {
-            minimum=min(quantity,get_ask_and_quantity().second);
-            for (order s:buy) {
-                if (s.price==price) {
-                    s.quantity-=minimum;
-                    //quantity=qunatit
-                    if (s.quantity==0) {
-
-                        buy.erase(buy.begin()+i);
-                    }
-                }
-
-                i++;
-            }
-            lastprice=ask;
-
-
-
+void orderbook::trade_buy(float price, int64_t quantity) {
+    while (quantity > 0 && !sell.empty()) {
+        auto best = sell.begin();
+        for (auto it = sell.begin(); it != sell.end(); ++it) {
+            if (it->price < best->price)
+                best = it;
         }
+        if (best->price > price) break;
+
+        int64_t traded = min(quantity, best->quantity);
+        quantity -= traded;
+        best->quantity -= traded;
+        lastprice = best->price;
+
+        if (best->quantity == 0) sell.erase(best);
     }
+    if (quantity > 0) add_buy(price, quantity);
+}
+void orderbook::trade_sell(float price, int64_t quantity) {
+    while (quantity > 0 && !buy.empty()) {
+        auto best = buy.begin();
+        for (auto it = sell.begin(); it != sell.end(); ++it) {
+            if (it->price < best->price)
+                best = it;
+        }
+        if (best->price > price) break;
+
+        int64_t traded = min(quantity, best->quantity);
+        quantity -= traded;
+        best->quantity -= traded;
+        lastprice = best->price;
+
+        if (best->quantity == 0) buy.erase(best);
+    }
+    if (quantity > 0) add_buy(price, quantity);
 }
 
-void orderbook::add_buy(float price, float quantity) {
+
+
+void orderbook::add_buy(float price, int64_t quantity) {
     buy.emplace_back(price, quantity);
 }
-void orderbook::add_sell(float price, float quantity) {
+void orderbook::add_sell(float price, int64_t quantity) {
     sell.emplace_back(price, quantity);
 }
 
 
-void orderbook::trade_sell(float price,float quantity) {
-    int i=0;
-    float minimum;
-    while (quantity>0) {
-        float bid=get_bid_and_quantity().first;
-        sell.emplace_back(price, quantity);
-        if (bid>price)
-            break;
-        else {
-            minimum=min(quantity,get_bid_and_quantity().second);
-            for (order s:sell) {
-                if (s.price==price) {
-                    s.quantity-=minimum;
-                    if (s.quantity==0) {
-
-                        sell.erase(sell.begin()+i);
-                    }
-                }
-
-                i++;
-            }
-            lastprice=bid;
-
-
-
-        }
-    }
-}
 
 void orderbook::print_order_book() {
     for (order b : buy) {
@@ -83,7 +64,7 @@ void orderbook::print_order_book() {
 
 pair<float,float> orderbook:: get_ask_and_quantity() {
     ask=sell[0].price;
-    float quantity;
+    int64_t quantity=sell[0].quantity;
     for (size_t i=0;i<sell.size();i++)
         if (sell[i].price<ask) {
             ask=sell[i].price;
@@ -93,7 +74,7 @@ pair<float,float> orderbook:: get_ask_and_quantity() {
 }
 pair<float,float> orderbook::get_bid_and_quantity() {
     bid=buy[0].price;
-    float quantity;
+    int64_t quantity=buy[0].quantity;
     for (size_t i=0;i<buy.size();i++)
         if (buy[i].price>bid) {
             bid=buy[i].price;
