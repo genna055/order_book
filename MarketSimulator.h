@@ -20,8 +20,10 @@ class MarketSimulator {
 private:
     orderbook& ob;
     double fair;
+
 public:
-    double fair_value();
+    void step();
+       srand(time(0));
 
 };
 

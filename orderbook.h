@@ -33,6 +33,7 @@ public:
     double spread();
     double midprice();
     std::pair<float, float> get_ask_and_quantity();
+
     std::pair<float, float> get_bid_and_quantity();
     std::vector<Trade> trade_buy(std::int64_t price, std::int64_t quantity);
     std::vector<Trade> trade_sell(std::int64_t price, std::int64_t quantity);
@@ -40,5 +41,5 @@ public:
     std::int64_t add_sell(std::int64_t price, std::int64_t quantity);
     std::int64_t next_order_id() const { return next_id; }
     bool cancel(std::int64_t id);
-  
+
 };
