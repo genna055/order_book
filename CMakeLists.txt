@@ -7,4 +7,8 @@ add_executable(order_book
         main.cpp
         orderbook.cpp
         person.cpp
-        person.h)
+        person.h
+        )
+add_executable(bench
+        bench.cpp
+        orderbook.cpp)
