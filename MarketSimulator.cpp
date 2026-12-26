@@ -19,23 +19,23 @@ void MarketSimulator::step() {
     std::int64_t fair = 100;
     std::vector<double> prices;
 
-    for (int i = 0; i < 10000; i++) {
+    for (int i = 0; i < 100000; i++) {
         if (i % 50 == 0) fair += move(rng);   // random walk
 
         int q = quantity(rng);
-        bool aggressive = percent(rng) < 30;
+        bool aggressive = percent(rng) < 50;
         bool isBuy = coin(rng) == 0;
 
         if (aggressive && isBuy) {
             auto [price, qty] = ob.get_ask_and_quantity();
-            if (qty > 0) show(i, "BUY ", price + 1, q, ob.trade_buy(price + 1, q));
+            if (qty > 0) show(i, "BUY ", price + 0.00001, q, ob.trade_buy(price + 1, q));
         } else if (aggressive) {
             auto [price, qty] = ob.get_bid_and_quantity();
-            if (qty > 0) show(i, "SELL", price - 1, q, ob.trade_sell(price - 1, q));
+            if (qty > 0) show(i, "SELL", price -0.00001, q, ob.trade_sell(price - 1, q));
         } else if (isBuy) {
-            show(i, "BUY ", fair - 2, q, ob.trade_buy(fair - 2, q));
+            show(i, "BUY ", fair - 0.000001, q, ob.trade_buy(fair - 2, q));
         } else {
-            show(i, "SELL", fair + 2, q, ob.trade_sell(fair + 2, q));
+            show(i, "SELL", fair + 0.000001, q, ob.trade_sell(fair + 2, q));
         }
 
         // one point every 20 steps: the midprice

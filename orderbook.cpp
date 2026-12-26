@@ -84,7 +84,7 @@ int64_t orderbook::spread() {
     return sell.begin()->first - buy.begin()->first;
 }
 
-int64_t orderbook::midprice() {
+float orderbook::midprice() {
     if (buy.empty() || sell.empty()) return 0;
     return (sell.begin()->first + buy.begin()->first) / 2.0f;
 }

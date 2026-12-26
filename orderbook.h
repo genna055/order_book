@@ -16,6 +16,7 @@ struct order {
 struct Trade {
     std::int64_t price;
     std::int64_t quantity;
+    std::int64_t makerId;
 };
 
 class orderbook {
@@ -26,19 +27,20 @@ private:
 
     std::unordered_map<std::int64_t, std::pair<bool, std::int64_t>> index; // id -> (is_buy, price)
     std::int64_t next_id = 1;
+    std::int64_t add_buy(std::int64_t price, std::int64_t quantity);   // ← return the id
+    std::int64_t add_sell(std::int64_t price, std::int64_t quantity);
 
 
 public:
     void print_order_book();
     int64_t spread();
-     int64_t midprice();
+     float midprice();
     std::pair<float, float> get_ask_and_quantity();
 
     std::pair<float, float> get_bid_and_quantity();
     std::vector<Trade> trade_buy(std::int64_t price, std::int64_t quantity);
     std::vector<Trade> trade_sell(std::int64_t price, std::int64_t quantity);
-    std::int64_t add_buy(std::int64_t price, std::int64_t quantity);   // ← return the id
-    std::int64_t add_sell(std::int64_t price, std::int64_t quantity);
+
     std::int64_t next_order_id() const { return next_id; }
     bool cancel(std::int64_t id);
 
